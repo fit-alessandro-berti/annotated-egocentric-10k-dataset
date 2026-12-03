@@ -37,11 +37,26 @@ Uncovered, operational (MISS) & 4 & Reported entry-overlap rate: 34/38, or 89.5\
 
 Table~\ref{tab:audit} summarizes the archived judgments. Partial-support examples show the difficulty of checking events against compressed text. Event sample 5 assigns a particular bagging activity where the generated transcript only states that repetitive assembly and packaging continue. Sample 40 assigns guiding an upper mold half where the text only says that the worker helps with a mold. Transcript-entry sample 10 uses an interval from 11:51:00 to 12:59:00 in an anomalous generated transcript whose event log ends at 00:20:00. Its MISS judgment is preserved, but the original explanation as long-recording truncation is unverified. These cases show why a single accuracy label would obscure different sources of uncertainty.
 
+\begin{figure*}[!t]\begin{adjustwidth}{-\extralength}{0cm}
+% Verbatim archived output: raw_transcriptions/factory_001/worker_006/factory001_worker006_00000.txt
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily,caption={Complete \textbf{S1} generated transcript for factory 001, worker 006, recording 00000. Timestamps are model estimates relative to the recording.},label={lst:s1-assessment}]
+[00:00:00 - 00:00:15] The person holds a metal hinge piece and a cylindrical hand tool with a green band. They position the hinge onto a metal fixture block on the table, take a hammer with their right hand, and strike the cylindrical tool against the hinge piece.
+[00:00:15 - 00:01:05] The person sets the assembled hinge aside. They begin a repetitive assembly cycle: they reach to the left to pick up two separate metal hinge components, align them together in their hands, place the aligned assembly onto the fixture block, and press the cylindrical hand tool firmly onto the hinge. In the first instance of this sequence, they strike the tool with the hammer; in subsequent instances, they only press it by hand. They remove each completed piece and set it to the left.
+[00:01:05 - 00:01:14] The person reaches over to a blue bin on the right side, retrieves something from inside, and brings their hand back to the central workspace.
+[00:01:14 - 00:01:40] They grab another pair of metal parts from the left pile, align them, and place them on the fixture block. They place the cylindrical tool on the hinge and strike it twice with the hammer before removing the assembled piece and setting it aside.
+[00:01:40 - 00:07:50] The person settles into a continuous, repetitive assembly task. They repeatedly pick up pairs of metal hinge parts from the pile on the left, align the holes by hand, place the combined assembly onto the central fixture block, press down firmly on the assembly using the cylindrical hand tool, and then remove the finished hinge, setting it aside to the left. The hammer is not used during this extended sequence.
+[00:07:50 - 00:08:02] Another person's hands enter the frame from the left, carrying a large new batch of metal hinge parts, and deposit them onto the table. The primary worker reaches out towards this new pile.
+[00:08:02 - 00:20:00] The worker resumes the exact same repetitive assembly process using the newly delivered parts. For the entire duration of this sequence, they continuously repeat the cycle: picking up two hinge components, aligning them in their hands, placing them onto the fixture block, pressing them together with the cylindrical hand tool, and moving the assembled hinge to the side.
+\end{lstlisting}
+\end{adjustwidth}\end{figure*}
+
+Listing~\ref{lst:s1-assessment} shows the complete generated transcript used for audit event 3. The entry from 00:07:50 to 00:08:02 describes another person delivering parts to the workstation. The event log uses the same interval for \emph{receive part from adjacent coworker}, which the auditor judged fully supported. The preceding entry compresses a series of assembly cycles into one interval, which the log represents with one event. The text supports the label for the delivery and shows why the log cannot supply a count of the preceding assemblies.
+
 \subsection{An end-to-end foundry example}
 \label{sec:worked}
 This example shows how a description of several actions becomes two labeled events with an inferred internal boundary. In factory \textbf{006}, worker 003, recording 00003, the generated transcript from \textbf{S1} describes actions from 00:04:05 to 00:04:36: placing an empty frame on a pattern plate, pouring and hand-packing powder, and using a wooden tool to level the surface. The worker summary from \textbf{S2} provides context by describing preparation, filling, packing, leveling, and compression of molds across recordings. The factory vocabulary from \textbf{S3} supplies process \emph{Sand mold creation} and activity \emph{level powder surface with wooden scraper}. The \textbf{S3} report also supplies a compact summary of this worker's molding work.
 
-\begin{figure*}[!t]\begin{adjustwidth}{-\extralength}{0cm}\centering
+\begin{figure*}[!b]\begin{adjustwidth}{-\extralength}{0cm}\centering
 \begin{tikzpicture}[x=0.30cm,y=0.7cm,font=\small]
 \draw[fill=gray!15] (0,2) rectangle (31,2.7);
 \node[align=center,font=\scriptsize] at (15.5,2.35){Transcript: place frame, pour and pack powder, level surface};

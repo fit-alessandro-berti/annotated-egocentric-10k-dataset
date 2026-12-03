@@ -17,5 +17,8 @@ Different task mixes, observation windows, and category assignments can explain 
 \label{sec:ethics}
 Worker identifiers are pseudonymous and may still enable identification when combined with local information~\cite{mannhardt2018privacy}. Use should remain tied to an agreed analytical purpose, with suitable aggregation and review by the people whose work is represented. These inferred profiles do not support employee appraisal, pay, or disciplinary decisions. The source card does not document the original consent procedure; this secondary study collected no new consent.
 
+\subsection{Annotation repeatability and cost}
+The assessment uses one \textbf{S1} annotation per recording. A single run of the experiments incurred more than EUR~200 in Gemini~3.1~Pro costs, which limited the study to one annotation pass. Repeating \textbf{S1} several times on the same videos with the same prompt and model configuration would let us measure how much the descriptions and interval boundaries vary across calls. Passing each set of annotations through the remaining stages would let us examine how that variation propagates to vocabulary, event labels, measured durations, and directly-follows counts. Independent video review would provide a reference for judging the accuracy of those annotations.
+
 \subsection{Next steps}
 The linked generated transcripts, summaries, vocabularies, and logs provide a basis for testing alternative event representations. Priorities are independent video assessment with multiple evaluators, preservation of source durations, and explicit links from events to supporting generated transcript spans. Product references and real calendar times would be needed to extend the resource to synchronized production-flow analysis.

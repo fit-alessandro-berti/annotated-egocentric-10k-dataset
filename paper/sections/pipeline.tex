@@ -1,8 +1,6 @@
 \section{Pipeline and Design Rationale}
 \label{sec:pipeline}
 
-% Declare Table 7 for top placement and Listing 1 for bottom placement,
-% with the prompt listings starting on page 9.
 \begin{table*}[!t]\begin{adjustwidth}{-\extralength}{0cm}
 \caption{Stage specification from scripts 01 to 05. A nonempty text output is not a validation of its factual content.}
 \label{tab:stages}\footnotesize
@@ -15,6 +13,23 @@ Stage; unit & Inputs and context & Output & Failure and reuse behavior \\\midrul
 \textbf{S5}; worker, then factory & CSVs in sorted filename order & Worker and factory CSVs & Checks timestamp columns and consistent headers; empty files add no time; keeps existing output if its schema matches \\
 \bottomrule\end{tabularx}
 \end{adjustwidth}\end{table*}
+
+\begin{figure*}[!t]\begin{adjustwidth}{-\extralength}{0cm}\centering
+\begin{tikzpicture}[node distance=9mm and 10mm,box/.style={draw,rounded corners,align=center,font=\small,text width=28mm,minimum height=11mm},arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box] (v) {Video};
+\node[box,right=of v] (t) {\textbf{S1}: generated transcript};
+\node[box,right=of t] (w) {\textbf{S2}: worker summary};
+\node[box,below=of w] (f) {\textbf{S3}: factory report and labels};
+\node[box,below=of t] (e) {\textbf{S4}: interval events};
+\node[box,below=of e] (m) {\textbf{S5}: merged logs};
+\node[box,left=of m] (a) {Analysis and interpretation};
+\draw[arr] (v)--(t);\draw[arr] (t)--(w);\draw[arr] (w)--(f);
+\draw[arr] (t)--(e);\draw[arr] (f)--(e);
+\draw[arr] (e)--(m);\draw[arr] (m)--(a);
+\draw[arr,dashed] (f.south) |- ([yshift=-6mm]a.south) -- (a.south);
+\end{tikzpicture}
+\caption{Overview of the construction method, from factory videos to event logs and process analysis. The dashed arrow indicates the use of shared factory labels in analysis.}
+\label{fig:dependency}\end{adjustwidth}\end{figure*}
 
 \begin{lstlisting}[emph={S1,S2,S3,S4,S5},emphstyle=\fontfamily{pcr}\bfseries,float=!b,caption={Algorithm 1: implemented dependency order. API retries surround requests; this pseudocode does not add windowing or new validation.},label={alg:pipeline}]
 for each selected factory f:
@@ -55,7 +70,7 @@ for each selected factory f:
 
 \end{nextpagetopfloat}
 
-The released scripts implement five stages. \textbf{S1} describes the visible actions in each video as a generated transcript. \textbf{S2} summarizes each worker's generated transcripts. \textbf{S3} combines the worker summaries into a factory report and shared label lists. \textbf{S4} extracts events from each original generated transcript using those lists and the compact worker entry from the \textbf{S3} report. \textbf{S5} merges the resulting CSVs. Figure~\ref{fig:dependency} in the Introduction gives an overview of these stages. Reports and logs share evidence, so their agreement is not independent validation.
+The released scripts implement five stages. \textbf{S1} describes the visible actions in each video as a generated transcript. \textbf{S2} summarizes each worker's generated transcripts. \textbf{S3} combines the worker summaries into a factory report and shared label lists. \textbf{S4} extracts events from each original generated transcript using those lists and the compact worker entry from the \textbf{S3} report. \textbf{S5} merges the resulting CSVs. Figure~\ref{fig:dependency} gives an overview of these stages. Reports and logs share evidence, so their agreement is not independent validation.
 
 Adaptation takes place in the context and vocabulary, while the foundation-model parameters remain fixed. Each available factory corpus contributes to its own label lists through \textbf{S2} and \textbf{S3}, and \textbf{S4} then uses those lists to label recordings from that corpus. The six-factory assessment therefore applies the same construction procedure to six separately induced representations. It is a retrospective use of the available material, not an evaluation of a fixed vocabulary on a previously unseen factory. Prompts also supply analyst choices about operational relevance and granularity.
 
@@ -68,7 +83,6 @@ Table~\ref{tab:stages} states the input, output, and failure behavior for each e
 
 The \textbf{S1} prompt (Listing~\ref{lst:prompt-s1}) asks for a new timestamped entry when an action, object, location, or interaction changes. It asks for repeated stable work to be summarized once and for uncertainty to be stated briefly. These are instructions to the model. \textbf{S1} does not check whether each visible change was narrated or whether the timestamps match the video.
 
-% Place Table 8 at the bottom of page 10.
 \begin{table*}[!b]\begin{adjustwidth}{-\extralength}{0cm}
 \caption{Supervision and human input in this study. Unlike labeled threshold calibration in Kecht et al.~\cite{kecht2021conversations} or parameter adaptation in SnapLog and Seeth et al.~\cite{pegoraro2026snaplog,seeth2026finetuned}, generation here adapts through prompts and induced context.}
 \label{tab:supervision}\footnotesize
@@ -89,7 +103,6 @@ The \textbf{S4} event-extraction prompt (Listing~\ref{lst:prompt-s4}) requests a
 
 \textbf{S1} to \textbf{S3} default to \texttt{gemini-3.1-pro-preview}; \textbf{S4} defaults to \texttt{gpt-5.4} and requests high reasoning effort. Appendix~\ref{supp-app:repro} of the Additional Material specifies the distinction between code defaults and historical execution evidence.
 
-% Place Table 9 at the bottom of page 12.
 \begin{table*}[!b]\begin{adjustwidth}{-\extralength}{0cm}
 \caption{Design rationale and conceptual alternatives. No alternative in the last column was experimentally compared here.}\label{tab:tradeoffs}\footnotesize
 \begin{tabularx}{\linewidth}{@{}p{0.19\linewidth}LLL@{}}\toprule

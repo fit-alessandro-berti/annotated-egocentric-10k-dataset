@@ -12,26 +12,38 @@
 
 Prior work has shown how video can support workflow understanding~\cite{petersen2013workflows,pham2018workflow} and event-log construction~\cite{gavric2024multimodal}. Building on this work, we ask how recordings of manual factory work can be transformed into a \emph{shared event representation} whose construction and analytical meaning remain inspectable. Shared activity names allow observations from different recordings to be considered together. Understanding the resulting measurements also requires a clear account of how observations were selected, described, and grouped.
 
-We present a construction method and a linked data resource for retrospective analysis of egocentric factory video. Pretrained models produce timestamped descriptions of visible work, which we call \emph{generated transcripts}, and use them to derive shared labels and event logs. Preserving the intermediate descriptions makes it possible to trace the resulting events to their textual basis. Figure~\ref{fig:dependency} gives an overview of the approach.
+We present a construction method and a linked data resource for retrospective analysis of egocentric factory video. Pretrained models produce timestamped descriptions of visible work, which we call \emph{generated transcripts}, and use them to derive shared labels and event logs. Preserving the intermediate descriptions makes it possible to trace the resulting events to their textual basis.
+
+Build AI organizes Egocentric-10K by factory and worker, packaging each worker's clips and their metadata in TAR archives~\cite{build2025egocentric}. Figure~\ref{fig:dataset_structure} shows how we use this hierarchy. Each clip provides an observation window for constructing and assessing interval events. Clips from the same worker supply context for extraction and contribute to a worker profile. Recordings from a factory provide the basis for shared activity and process labels, which let us describe work composition within that factory.
 
 \begin{figure*}[!b]\begin{adjustwidth}{-\extralength}{0cm}\centering
-\begin{tikzpicture}[node distance=9mm and 10mm,box/.style={draw,rounded corners,align=center,font=\small,text width=28mm,minimum height=11mm},arr/.style={-{Stealth[length=2mm]},thick}]
-\node[box] (v) {Video};
-\node[box,right=of v] (t) {\textbf{S1}: generated transcript};
-\node[box,right=of t] (w) {\textbf{S2}: worker summary};
-\node[box,below=of w] (f) {\textbf{S3}: factory report and labels};
-\node[box,below=of t] (e) {\textbf{S4}: interval events};
-\node[box,below=of e] (m) {\textbf{S5}: merged logs};
-\node[box,left=of m] (a) {Analysis and interpretation};
-\draw[arr] (v)--(t);\draw[arr] (t)--(w);\draw[arr] (w)--(f);
-\draw[arr] (t)--(e);\draw[arr] (f)--(e);
-\draw[arr] (e)--(m);\draw[arr] (m)--(a);
-\draw[arr,dashed] (f.south) |- ([yshift=-6mm]a.south) -- (a.south);
+\begin{tikzpicture}[
+  node distance=3.5mm and 12mm,
+  heading/.style={font=\small\bfseries, inner sep=0pt},
+  box/.style={draw=black!50, rounded corners=2pt, align=left, font=\small,
+    minimum height=11mm, inner xsep=7pt, inner ysep=3pt},
+  source/.style={box, fill=black!4, text width=48mm},
+  role/.style={box, fill=blue!5, text width=70mm},
+  link/.style={-{Stealth[length=2mm]}, draw=black!65}
+]
+\node[source] (factory) {\textbf{Factory folders}\\6 factories in the study};
+\node[source,below=of factory] (worker) {\textbf{Worker folders}\\59 worker IDs within factories};
+\node[source,below=of worker] (clip) {\textbf{Clips in worker TAR archives}\\322 clips in the study};
+\node[role,right=of factory] (labels) {Induce shared activity and process labels\\Describe work composition within a factory};
+\node[role,right=of worker] (profiles) {Summarize work across clips\\Compare recorded worker profiles};
+\node[role,right=of clip] (events) {Construct and check transcript-linked events\\Describe sequences within a recording};
+\node[heading,above=of factory] {Egocentric-10K hierarchy};
+\node[heading,above=of labels] {Role in this study};
+\draw[link] (factory) -- (worker);
+\draw[link] (worker) -- (clip);
+\draw[link] (factory) -- (labels);
+\draw[link] (worker) -- (profiles);
+\draw[link] (clip) -- (events);
 \end{tikzpicture}
-\caption{Overview of the construction method, from factory videos to event logs and process analysis. The dashed arrow indicates the use of shared factory labels in analysis.}
-\label{fig:dependency}\end{adjustwidth}\end{figure*}
+\caption{Egocentric-10K's source hierarchy and how each level supports the study. Counts refer to the processed subset. The provider pairs each MP4 clip with a JSON metadata file in its TAR archive.}
+\label{fig:dataset_structure}
+\end{adjustwidth}\end{figure*}
 
-% Queue Table 1 on page 2 for the top of page 3.
 \begin{nextpagetopfloat}
 \begin{table*}[!t]\begin{adjustwidth}{-\extralength}{0cm}
 \caption{Research questions and scope.}
@@ -46,6 +58,7 @@ Research question & Focus \\\midrule
 \end{adjustwidth}\end{table*}
 \end{nextpagetopfloat}
 
+\Needspace{4\baselineskip}
 The paper makes three contributions:
 \begin{itemize}
 \item \textbf{A construction method.} We describe how pretrained models transform video descriptions into event logs with shared labels, making the representation choices explicit.
